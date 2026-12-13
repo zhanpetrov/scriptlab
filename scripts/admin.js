@@ -1,5 +1,5 @@
 /**
- * 220 Lab · Film Script Lab — Waitlist Approval & Invite Console (scripts/admin.js)
+ * Film Script Lab — Waitlist Approval & Invite Console (scripts/admin.js)
  */
 (function () {
   "use strict";
@@ -68,9 +68,9 @@
           r.access_code
             ? `${siteBase}/app.html?email=${encodeURIComponent(r.email)}&code=${encodeURIComponent(r.access_code)}`
             : "";
-        const mailSubj = encodeURIComponent("You're Approved — 220 Lab · Film Script Lab");
+        const mailSubj = encodeURIComponent("You're Approved — Film Script Lab");
         const mailBody = encodeURIComponent(
-          `Hi ${r.name || "there"},\n\nYour access to 220 Lab · Film Script Lab (scriptlab.cloud) has been approved.\n\n1-Click Studio Launch:\n${magic || siteBase + "/app.html"}\n\nAccess Code: ${r.access_code || "(use your email)"}\n\n— Zhan Petrov\n220 Lab`
+          `Hi ${r.name || "there"},\n\nYour access to Film Script Lab (scriptlab.cloud) is ready.\n\n1-Click Studio Launch:\n${magic || siteBase + "/app.html"}\n\nAccess Code: ${r.access_code || "(use your email)"}\n\n— Zhan Petrov\nFilm Script Lab`
         );
 
         return `

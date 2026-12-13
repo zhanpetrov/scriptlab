@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# 220 Lab · Film Script Lab (scriptlab.cloud) — Live Porkbun & Stripe Connector
+# Film Script Lab (scriptlab.cloud) — Live Porkbun & Stripe Connector
 # =============================================================================
 # Safely reads PORKBUN_API_KEY, PORKBUN_SECRET_KEY, and STRIPE_SECRET_KEY from
 # ~/.env (or prompts with hidden typing) WITHOUT ever echoing secrets to logs

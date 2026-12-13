@@ -1,10 +1,9 @@
 /**
- * 220 Lab · Film Script Lab — Commercial Landing Page Runtime (scripts/landing.js)
+ * Film Script Lab — Open-Source Landing Page Runtime (scripts/landing.js)
  * Powers:
  * - Light / Dark Apple theme toggle
  * - Interactive 3-Column Live Workbench Showcase (real YouTube videos + 4-mode provenance)
- * - Zhan Petrov Stripe Checkout (`POST /api/checkout` or Payment Links)
- * - Real Cloudflare Worker Waitlist Application & Live Approval Status Verification
+ * - Direct handoff into Open Studio (`app.html`)
  */
 (function () {
   "use strict";
@@ -46,17 +45,19 @@
     });
   }
 
-  // Update nav button if user already holds a valid session token
-  try {
-    const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-    if (sess && sess.token && sess.email) {
-      const statusBtn = document.getElementById("nav-status-btn");
-      if (statusBtn) {
-        statusBtn.textContent = `Approved · ${sess.email.split("@")[0]}`;
-        statusBtn.href = "app.html";
+  // Update nav button if user already holds a valid session token (skip in open-source mode)
+  if (!CFG.OPEN_SOURCE_MODE) {
+    try {
+      const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (sess && sess.token && sess.email) {
+        const statusBtn = document.getElementById("nav-status-btn");
+        if (statusBtn) {
+          statusBtn.textContent = `Approved · ${sess.email.split("@")[0]}`;
+          statusBtn.href = "app.html";
+        }
       }
-    }
-  } catch (e) {}
+    } catch (e) {}
+  }
 
   // ---------- 1B. Built From a Real Film — Trailer Player ----------
   const filmVideo = document.getElementById("film-trailer-video");
@@ -791,7 +792,7 @@
           feedback.className = "status-banner pending";
           feedback.innerHTML = `
             <strong>Priority ${esc(planCfg.name || tier)} Reservation:</strong>
-            Live card checkout is being finalized on 220 Lab’s Stripe merchant account.
+            Live card checkout is unavailable in open-source mode.
             <a href="#waitlist" style="font-weight:700;margin-left:4px;">Submit your email below ↓</a>
             to lock your Founding rate and get priority Studio approval today.
           `;
@@ -830,7 +831,7 @@
 
     if (!email) return;
     btn.disabled = true;
-    btn.textContent = "Submitting to 220 Lab…";
+    btn.textContent = "Submitting…";
     wlResult.hidden = true;
 
     try {
@@ -880,7 +881,7 @@
         wlResult.hidden = false;
         wlResult.className = "status-banner approved";
         wlResult.innerHTML = `
-          <strong>Approved!</strong> Welcome back, ${esc(data.name || data.email)}. Your 220 Lab Studio pass is active.<br />
+          <strong>Approved!</strong> Welcome back, ${esc(data.name || data.email)}. Your Studio pass is active.<br />
           <a href="app.html" class="btn-pill primary sm" style="margin-top:10px;">Open Film Script Lab Studio →</a>
         `;
       } else {
@@ -888,13 +889,13 @@
         wlResult.className = "status-banner pending";
         wlResult.innerHTML = `
           <strong>Application Received · Queue #${esc(data.queue_number || 1)}</strong><br />
-          <code>${esc(data.email)}</code> is now pending 220 Lab approval. Check your approval status anytime in the verification form.
+          <code>${esc(data.email)}</code> is now pending approval. Check your approval status anytime in the verification form.
         `;
       }
     } catch (err) {
       wlResult.hidden = false;
       wlResult.className = "status-banner error";
-      wlResult.textContent = "Network error reaching 220 Lab waitlist server. Please try again.";
+      wlResult.textContent = "Network error reaching waitlist server. Please try again.";
     } finally {
       btn.disabled = false;
       btn.textContent = "Submit Application for Approval";
@@ -919,7 +920,7 @@
     }
 
     btn.disabled = true;
-    btn.textContent = "Verifying with 220 Lab…";
+    btn.textContent = "Verifying…";
     chkResult.hidden = true;
 
     try {
@@ -951,7 +952,7 @@
         chkResult.className = "status-banner approved";
         chkResult.innerHTML = `
           <strong>Access Approved (${esc((data.session?.tier || "beta").toUpperCase())})</strong><br />
-          Redirecting you to <strong>220 Lab · Film Script Lab</strong>…<br />
+          Redirecting you to <strong>Film Script Lab</strong>…<br />
           <a href="app.html" class="btn-pill primary sm" style="margin-top:10px;">Launch Studio Now →</a>
         `;
         setTimeout(() => {

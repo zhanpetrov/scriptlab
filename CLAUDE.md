@@ -1,6 +1,6 @@
 # CLAUDE.md — Operations & Live Wiring Playbook (`scriptlab.cloud`)
 
-This repository powers **220 Lab · Film Script Lab** (`https://scriptlab.cloud`).
+This repository powers **Film Script Lab** (`https://scriptlab.cloud`), an open-source experiment built with Google Antigravity by Zhan Petrov.
 
 ## What Is Already Live
 
@@ -11,7 +11,7 @@ This repository powers **220 Lab · Film Script Lab** (`https://scriptlab.cloud`
    - `AUTH_SIGNING_SECRET`, `ADMIN_ACCESS_KEY`, and `FOUNDER_INVITE_CODE` are already bound in Cloudflare Worker secrets (and stored locally in `~/.env` on the studio Mac as `SCRIPTLAB_ADMIN_KEY` and `SCRIPTLAB_FOUNDER_CODE`).
    - Founder email `zhanpetrov8@gmail.com` is already approved (`tier: "founder"`).
 3. **Zhan Petrov PostHog Analytics:**
-   - Connected live in `config.js` (`phc_uJr3VL227dqniV4s4QLjuRvL65oqhhF4TKocPeHgTTPb` on `https://us.i.posthog.com`) with super-property `product = "220-lab-film-script-lab"`.
+   - Connected live in `config.js` (`phc_uJr3VL227dqniV4s4QLjuRvL65oqhhF4TKocPeHgTTPb` on `https://us.i.posthog.com`) with super-property `product = "film-script-lab"`.
 
 ---
 

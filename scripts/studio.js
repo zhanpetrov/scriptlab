@@ -1,9 +1,10 @@
 /**
- * 220 Lab · Film Script Lab — Universal YouTube-to-Screenplay Workbench (scripts/studio.js)
+ * Film Script Lab — Universal YouTube-to-Screenplay Workbench (scripts/studio.js)
+ * Open-Source Experiment Built with Google Antigravity · Created by Zhan Petrov
  *
- * Generalized from 220 Studio's PRECIPICE Script Lab to work with ANY YouTube video:
- * - Server-enforced 220 Lab Approval / Invite / Stripe Session Gate
- * - Live Any-YouTube-URL edge caption ingestion + .SRT / .VTT / Whisper JSON / Text importer
+ * Generalized from Zhan Petrov's PRECIPICE edit-room workbench to work with ANY YouTube video:
+ * - Instant Open-Source Browser Studio (zero waitlist or paywall)
+ * - Live Any-YouTube-URL companion bridge + .SRT / .VTT / Whisper JSON / Text importer
  * - Permanent SHA-1 `SRC-` provenance IDs (`SRC-` + sha1(`${youtubeId}|${seconds}|${speaker}|${norm}`)[:10])
  * - 4 unmistakable dialogue modes: ORIGINAL, ADAPTED, AI SUGGESTION, WRITTEN
  * - Live Speaker -> Screenplay Character mapping across all scenes
@@ -23,7 +24,7 @@
   };
 
   const SESSION_KEY = "scriptlab-session-v1";
-  const STORAGE_KEY = "220lab-film-script-lab-v2";
+  const STORAGE_KEY = "scriptlab-open-studio-v2";
   const THEME_STORAGE_KEY = "scriptlab-studio-theme";
 
   const INT_EXT_OPTIONS = ["INT.", "EXT.", "INT./EXT."];
@@ -153,10 +154,10 @@
 
   function slugify(str) {
     return (
-      String(str || "220lab-screenplay")
+      String(str || "scriptlab-screenplay")
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "") || "220lab-screenplay"
+        .replace(/^-+|-+$/g, "") || "scriptlab-screenplay"
     );
   }
 
@@ -203,7 +204,7 @@
       }
 
       btn.disabled = true;
-      btn.textContent = "Verifying with 220 Lab…";
+      btn.textContent = "Verifying…";
       msg.hidden = true;
 
       try {
@@ -284,7 +285,7 @@
 
           msg.hidden = false;
           msg.className = "status-banner pending";
-          msg.innerHTML = `<strong>Queue #${esc(data.queue_number || 1)}:</strong> Application received for <code>${esc(data.email)}</code>. Once approved by 220 Lab, sign in on the first tab.`;
+          msg.innerHTML = `<strong>Queue #${esc(data.queue_number || 1)}:</strong> Application received for <code>${esc(data.email)}</code>. Once approved, sign in on the first tab.`;
         } else {
           msg.hidden = false;
           msg.className = "status-banner error";
@@ -356,6 +357,16 @@
 
     if (urlIngest) {
       sessionStorage.setItem("scriptlab-pending-youtube", urlIngest);
+    }
+
+    if (CFG.OPEN_SOURCE_MODE !== false) {
+      unlockStudio({
+        token: "",
+        email: "open-source@scriptlab.cloud",
+        name: "Filmmaker",
+        tier: "open-source",
+      });
+      return;
     }
 
     // 1. Magic approval link or Stripe checkout return
@@ -553,10 +564,10 @@
     });
 
     return {
-      format: "220lab.scriptlab",
+      format: "scriptlab.open",
       version: 2,
-      title: "UNTITLED 220 LAB SCREENPLAY",
-      author: activeSession?.name || "220 Lab Filmmaker",
+      title: "UNTITLED SCREENPLAY",
+      author: activeSession?.name || "Filmmaker",
       includeStarterSources: true,
       customSources: [],
       customLines: [],
@@ -648,10 +659,10 @@
     const activeSceneId = scenes.some((s) => s.id === raw.activeSceneId) ? raw.activeSceneId : scenes[0].id;
 
     return {
-      format: "220lab.scriptlab",
+      format: "scriptlab.open",
       version: 2,
-      title: String(raw.title || "UNTITLED 220 LAB SCREENPLAY"),
-      author: String(raw.author || activeSession?.name || "220 Lab Filmmaker"),
+      title: String(raw.title || "UNTITLED SCREENPLAY"),
+      author: String(raw.author || activeSession?.name || "Filmmaker"),
       includeStarterSources,
       customSources,
       customLines,
@@ -718,17 +729,22 @@
 
   // ---------- Shell & Rendering ----------
   function mountShell() {
-    const userLabel = activeSession?.email ? activeSession.email.split("@")[0] : "Approved";
-    const tierLabel = (activeSession?.tier || "beta").toUpperCase();
+    const isOpenSource = activeSession?.tier === "open-source";
+    const userLabel = isOpenSource
+      ? "Open Source"
+      : activeSession?.email
+        ? activeSession.email.split("@")[0]
+        : "Studio";
+    const tierLabel = isOpenSource ? "Antigravity" : (activeSession?.tier || "open").toUpperCase();
 
     root.innerHTML = `
       <header class="sl-topbar">
         <div class="sl-brand-cluster">
           <a href="index.html" class="sl-home-link" title="Back to scriptlab.cloud overview">
             <span class="sl-tally-dot" aria-hidden="true"></span>
-            <span>220 Lab</span>
+            <span>Film Script Lab</span>
           </a>
-          <span class="sl-kicker-tag">Film Script Lab</span>
+          <span class="sl-kicker-tag">Open Source</span>
           <input type="text" id="sl-script-title" class="sl-title-input" value="${esc(state.title)}" aria-label="Screenplay title" />
           <span class="sl-autosave" id="sl-autosave-status">Autosaved</span>
         </div>
@@ -765,15 +781,17 @@
           <button type="button" class="sl-btn subtle" id="sl-btn-blank" title="Start a clean blank screenplay project">
             New Blank
           </button>
-          <button type="button" class="sl-btn subtle" id="sl-btn-theme" title="Toggle Apple Studio Light / 220 Dark Bay">
+          <button type="button" class="sl-btn subtle" id="sl-btn-theme" title="Toggle Studio Light / Dark Bay">
             ◐
           </button>
-          <span class="sl-user-pill" title="Signed in as ${esc(activeSession?.email || "")}">
+          <a href="https://github.com/zhanpetrov/scriptlab" target="_blank" rel="noopener" class="sl-user-pill" style="text-decoration:none;" title="Open-Source Experiment Built with Google Antigravity">
             ${esc(userLabel)} · ${esc(tierLabel)}
-          </span>
-          <button type="button" class="sl-btn subtle" id="sl-btn-signout" title="Sign out of Studio">
-            Sign Out
-          </button>
+          </a>
+          ${
+            isOpenSource
+              ? ""
+              : `<button type="button" class="sl-btn subtle" id="sl-btn-signout" title="Sign out of Studio">Sign Out</button>`
+          }
         </div>
       </header>
 
@@ -1312,7 +1330,7 @@
     const printHeaderHtml = `
       <div class="sl-print-only sl-print-titlepage">
         <div style="font-weight:700;font-size:14pt;text-transform:uppercase;">${esc(state.title)}</div>
-        <div style="margin-top:4pt;">Written with 220 Lab · Film Script Lab (scriptlab.cloud)</div>
+        <div style="margin-top:4pt;">Written with Film Script Lab (scriptlab.cloud) · Open-Source Experiment Built with Google Antigravity</div>
       </div>
     `;
 
@@ -1773,17 +1791,17 @@
           if (locRes.ok) data = await locRes.json();
         } catch {}
 
-        // 2. Live Cloudflare Worker Edge API
-        if (!data || !data.captionsAvailable) {
+        // 2. Live Cloudflare Worker Edge API (if authenticated)
+        if ((!data || !data.captionsAvailable) && activeSession?.token) {
           const res = await fetch(`${API_BASE}/api/youtube/ingest`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${activeSession?.token || ""}`,
+              Authorization: `Bearer ${activeSession.token}`,
             },
             body: JSON.stringify({ url: urlVal, lang: langVal, speaker: spkVal }),
           });
-          data = await res.json();
+          if (res.ok) data = await res.json();
         }
 
         if (data?.ok && data.captionsAvailable && Array.isArray(data.lines) && data.lines.length > 0) {
@@ -1809,8 +1827,7 @@
         statusBox.hidden = false;
         statusBox.className = "status-banner pending";
         statusBox.innerHTML = `
-          <strong>Loaded "${esc(data?.video?.title || videoId)}"</strong> — YouTube didn’t return public caption tracks for this video (or restricted datacenter caption fetch).
-          Drop an <code>.srt</code> / <code>.vtt</code> / Whisper <code>.json</code> file above, paste timestamped text, or run <code>python3 scripts/ingest_youtube.py --serve</code> locally!
+          <strong>Loaded video <code>${esc(data?.video?.title || videoId)}</code></strong> — Run the local bridge (<code>python3 scripts/ingest_youtube.py --serve</code>) for automatic YouTube caption extraction, or drop an <code>.srt</code> / <code>.vtt</code> / Whisper <code>.json</code> file or paste timestamped lines above!
         `;
       } catch (err) {
         statusBox.hidden = false;
@@ -1966,8 +1983,8 @@
     const today = new Date().toISOString().slice(0, 10);
     const out = [
       `Title: ${state.title}`,
-      `Credit: Written with 220 Lab · Film Script Lab`,
-      `Author: ${state.author || activeSession?.name || "220 Lab Filmmaker"}`,
+      `Credit: Written with Film Script Lab (scriptlab.cloud) · Open-Source Experiment Built with Google Antigravity`,
+      `Author: ${state.author || activeSession?.name || "Filmmaker"}`,
       `Draft date: ${today}`,
       "",
     ];
@@ -2144,10 +2161,10 @@
       if (e.target.closest("#sl-btn-blank")) {
         const blank = createBlankScene({ location: "INTERVIEW ROOM" });
         state = {
-          format: "220lab.scriptlab",
+          format: "scriptlab.open",
           version: 2,
           title: "UNTITLED SCREENPLAY",
-          author: activeSession?.name || "220 Lab Filmmaker",
+          author: activeSession?.name || "Filmmaker",
           includeStarterSources: false,
           customSources: state.customSources || [],
           customLines: state.customLines || [],

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-220 Lab · Film Script Lab — Local YouTube & Apple Silicon Whisper Companion
+Film Script Lab — Local YouTube & Apple Silicon Whisper Companion
+Open-Source Experiment Built with Google Antigravity · Created by Zhan Petrov
 ===========================================================================
 Works with ANY YouTube URL (public or unlisted), using your local residential
 network connection (and optional `yt-dlp` / `mlx_whisper` fallback for raw
@@ -228,7 +229,7 @@ class BridgeHandler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="220 Lab · Film Script Lab local YouTube bridge")
+    parser = argparse.ArgumentParser(description="Film Script Lab local YouTube bridge")
     parser.add_argument("url", nargs="?", help="YouTube URL or Video ID")
     parser.add_argument("--speaker", default="", help="Default speaker name")
     parser.add_argument("--lang", default="en", help="Preferred language code")
@@ -237,7 +238,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.serve:
-        print("220 Lab · Film Script Lab local bridge listening on http://127.0.0.1:8788/ingest")
+        print("Film Script Lab local bridge listening on http://127.0.0.1:8788/ingest")
         HTTPServer(("127.0.0.1", 8788), BridgeHandler).serve_forever()
         return
 

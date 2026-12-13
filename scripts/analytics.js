@@ -1,7 +1,7 @@
 /**
- * 220 Lab · Film Script Lab — Zhan Petrov PostHog Analytics Connector
+ * Film Script Lab — PostHog Analytics Connector
  * Automatically initializes PostHog when `POSTHOG_KEY` (`phc_...`) is present in `config.js`
- * and tags every event with `{ product: "220-lab-film-script-lab", brand: "220 Lab" }`.
+ * and tags every event with `{ product: "film-script-lab", brand: "Antigravity Experiment" }`.
  */
 (function () {
   "use strict";
@@ -64,8 +64,8 @@
 
     try {
       window.posthog.register({
-        product: "220-lab-film-script-lab",
-        brand: "220 Lab",
+        product: "film-script-lab",
+        brand: "Antigravity Experiment",
         canonical_domain: "scriptlab.cloud",
       });
     } catch (e) {}
@@ -77,7 +77,7 @@
         if (window.posthog && typeof window.posthog.capture === "function") {
           window.posthog.capture(
             eventName,
-            Object.assign({ product: "220-lab-film-script-lab" }, props || {})
+            Object.assign({ product: "film-script-lab" }, props || {})
           );
         }
       } catch (e) {}
@@ -87,7 +87,7 @@
         if (email && window.posthog && typeof window.posthog.identify === "function") {
           window.posthog.identify(
             String(email).toLowerCase().trim(),
-            Object.assign({ email: String(email).toLowerCase().trim(), product: "220-lab-film-script-lab" }, traits || {})
+            Object.assign({ email: String(email).toLowerCase().trim(), product: "film-script-lab" }, traits || {})
           );
         }
       } catch (e) {}
